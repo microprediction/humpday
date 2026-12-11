@@ -898,7 +898,7 @@ RATIO_CEILING = {
 # benchmarks/reference_alignment.json and rounded up a little, same as the ratio ceilings: a
 # record of what the ports do, not a target.
 #
-# Empty, and it was not. The first run of this statistic put BayesianOpt at 0.90 on Ackley --
+# It once held more. The first run of this statistic put BayesianOpt at 0.90 on Ackley --
 # it sat at 2.58, which is where a run trapped on the ring sits, against gp_minimize's 0.032.
 # A rate that lopsided is not the sampling noise this statistic makes, and it was not: the
 # acquisition function was being sampled ten times rather than optimised. Fixed, it loses 0.46
@@ -907,7 +907,15 @@ RATIO_CEILING = {
 # #408 still has the JavaScript twin replacing the GP with a nearest-neighbour heuristic
 # outright, and #81 tracks the hyperparameters, which are still fixed where scikit-optimize
 # fits them.
-WIN_CEILING: dict[tuple[str, str], float] = {}
+#
+# `GridSearch/rosenbrock` is the one entry. Both sides are deterministic, so every pairing is
+# the same comparison and the rate can only read 0 or 1: it says which side is ahead, not by
+# how much. Since the refining GridSearch (#330) it reaches 0.157 there against the plain
+# grid's 0.139, 1.13 behind, well under the ratio ceiling that still gates it; on the sphere
+# and Ackley it is ahead by seven and four orders. Measured in the weekly run of 7 Dec 2026.
+WIN_CEILING: dict[tuple[str, str], float] = {
+    ("GridSearch", "rosenbrock"): 1.0,  # deterministic pair: loses 1.00 at hd/ref 1.13
+}
 
 
 def ratio_ceiling(algorithm: str, problem: str) -> float:
